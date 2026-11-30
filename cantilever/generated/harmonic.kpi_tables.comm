@@ -1,0 +1,10 @@
+# Copyright © 2026 Model Based Innovation LLC. All rights reserved.
+# written by Chaperone's code_aster KPI extractor (Planning/FIELD_SOLVER_PLAN.md); do not edit
+import json as _kpi_json
+_kpi_out = {}
+def _kpi_table(tab):
+    return {c: list(v) for c, v in tab.EXTR_TABLE().values().items()}
+_kpi_out['CL_excitationFrequency'] = _kpi_table(RECU_TABLE(CO=RESU, NOM_PARA='FREQ'))
+_kpi_out['CL_tipAmplitude'] = {_p: _kpi_table(POST_RELEVE_T(ACTION=_F(OPERATION='EXTRACTION', INTITULE='CL_tipAmplitude', RESULTAT=RESU, NOM_CHAM='DEPL', GROUP_NO='TIP', NOM_CMP=('DX', 'DY', 'DZ'), FORMAT_C=_p))) for _p in ('REEL', 'IMAG')}
+with open('fort.31', 'w') as _kpi_f:
+    _kpi_json.dump(_kpi_out, _kpi_f, default=str)
