@@ -1,0 +1,20 @@
+# Copyright © 2026 Model Based Innovation LLC. All rights reserved.
+# The cantilever's static load case in code_aster (units mm, N, tonne, s): a tip force F in -z on the rigid tip
+# face (kpi_sweep.py sets its value). No FIN: the job appends the KPI extractor's fragment, then FIN.
+DEBUT(LANG='EN')
+MAIL0 = LIRE_MAILLAGE(FORMAT='ASTER', UNITE=20)
+# quadratic cells (HEXA20): 8-node hexahedra with full integration lock in bending (CalculiX's C3D8I does not)
+MAIL = CREA_MAILLAGE(MAILLAGE=MAIL0, LINE_QUAD=_F(TOUT='OUI'))
+# the clamped face and the tip face with their mid-side nodes, and the load point at the tip's centre
+MAIL = DEFI_GROUP(reuse=MAIL, MAILLAGE=MAIL, CREA_GROUP_NO=(
+    _F(NOM='CLAMP', OPTION='PLAN', POINT=(0., 0., 0.), VECT_NORMALE=(1., 0., 0.), PRECISION=1e-6),
+    _F(NOM='TIPFACE', OPTION='PLAN', POINT=(200., 0., 0.), VECT_NORMALE=(1., 0., 0.), PRECISION=1e-6),
+    _F(NOM='LOADPT', OPTION='ENV_SPHERE', POINT=(200., 0., 0.), RAYON=1e-6, PRECISION=1e-6)))
+MODELE = AFFE_MODELE(MAILLAGE=MAIL, AFFE=_F(TOUT='OUI', PHENOMENE='MECANIQUE', MODELISATION='3D'))
+STEEL = DEFI_MATERIAU(ELAS=_F(E=210000., NU=0.3, RHO=7.85e-9))
+MATE = AFFE_MATERIAU(MAILLAGE=MAIL, AFFE=_F(TOUT='OUI', MATER=STEEL))
+CLAMPED = AFFE_CHAR_MECA(MODELE=MODELE, DDL_IMPO=_F(GROUP_NO='CLAMP', DX=0., DY=0., DZ=0.))
+# the tip face moves as a rigid body, as CalculiX's *RIGID BODY on TIP
+TIPRIG = AFFE_CHAR_MECA(MODELE=MODELE, LIAISON_SOLIDE=_F(GROUP_NO='TIPFACE'))
+LOAD = AFFE_CHAR_MECA(MODELE=MODELE, FORCE_NODALE=_F(GROUP_NO='LOADPT', FZ=-@F@))
+RESU = MECA_STATIQUE(MODELE=MODELE, CHAM_MATER=MATE, EXCIT=(_F(CHARGE=CLAMPED), _F(CHARGE=TIPRIG), _F(CHARGE=LOAD)))

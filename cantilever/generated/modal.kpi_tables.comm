@@ -1,0 +1,9 @@
+# Copyright © 2026 Model Based Innovation LLC. All rights reserved.
+# written by Chaperone's code_aster KPI extractor (Planning/FIELD_SOLVER_PLAN.md); do not edit
+import json as _kpi_json
+_kpi_out = {}
+def _kpi_table(tab):
+    return {c: list(v) for c, v in tab.EXTR_TABLE().values().items()}
+_kpi_out['CL_naturalFrequency'] = _kpi_table(RECU_TABLE(CO=MODES, NOM_PARA=('FREQ', 'MASS_EFFE_UN_DX', 'MASS_EFFE_UN_DY', 'MASS_EFFE_UN_DZ')))
+with open('fort.31', 'w') as _kpi_f:
+    _kpi_json.dump(_kpi_out, _kpi_f, default=str)
